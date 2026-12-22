@@ -43,7 +43,7 @@ import com.pedrocamargo.waveod.core.protocol.SetlistCodec
 import com.pedrocamargo.waveod.core.protocol.SetlistCodec.Song
 import com.pedrocamargo.waveod.i18n.t
 import com.pedrocamargo.waveod.i18n.tr
-import com.pedrocamargo.waveod.session.PedalSession
+import com.pedrocamargo.waveod.app.session.PedalSession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

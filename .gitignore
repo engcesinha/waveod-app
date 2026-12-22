@@ -5,4 +5,3 @@ android/.kotlin/
 **/build/
 android/app/src/main/jniLibs/*/libLLVM.so
 android/app/src/main/jniLibs/*/libclang-cpp.so
-*.apk
