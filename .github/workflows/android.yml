@@ -11,26 +11,28 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
-      - name: Protocol test (plain Java, against captured packets)
+      - name: Android SDK packages
         run: |
-          mkdir -p /tmp/jc
-          javac -d /tmp/jc app/src/main/java/com/waveod/app/{Lzo,Sysex,Pedal,Rd,Json,DemoPedal}.java app/src/test/java/com/waveod/app/{ProtocolTest,EditTest,DemoTest}.java
-          java -cp /tmp/jc com.waveod.app.ProtocolTest vectors
-          java -cp /tmp/jc com.waveod.app.EditTest vectors
-          java -cp /tmp/jc com.waveod.app.DemoTest app/src/main/assets/demo.json
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)
+          fi
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.9' }
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Core and app tests, APK
+        working-directory: android
+        run: ./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: waveod-app-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
       - name: Publish the APK as the latest release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk WaveOD-app.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk WaveOD-MOD.apk
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest WaveOD-app.apk --title "WaveOD app (último build)" --notes "APK de debug, instalar direto no Android."
+          gh release create latest WaveOD-MOD.apk --title "WaveOD MOD app (último build)" --notes "APK de debug (WaveOD MOD, pedal USB MIDI). Instalar direto no Android."

@@ -1,4 +1,8 @@
-build/
-.gradle/
-local.properties
+android/local.properties
+android/.gradle/
+android/.idea/
+android/.kotlin/
+**/build/
+android/app/src/main/jniLibs/*/libLLVM.so
+android/app/src/main/jniLibs/*/libclang-cpp.so
 *.apk
