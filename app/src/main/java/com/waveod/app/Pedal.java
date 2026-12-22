@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Talking to the waveod firmware over the editor protocol (port of the parts of waveod_studio/protocol.py the app uses). */
-final class Pedal {
+class Pedal {
     /** A way to send and receive SysEx packets: USB MIDI on the phone, a log in the tests. */
     interface Transport {
         void send(byte[] sysex) throws IOException;

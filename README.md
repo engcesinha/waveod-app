@@ -7,6 +7,8 @@ Editor Android para o firmware waveod (Sonicake Matribox II Pro / QME-200), por 
 - Cada bloco abre seus ajustes (barras e listas, com o valor formatado pelo próprio pedal; segurar o nome volta ao padrão).
 - Gravar no preset escolhido.
 
+O app abre em **modo Demo** (um pedal em memória, com presets, blocos e modelos reais do firmware): dá para mexer em tudo sem o pedal. O botão no topo da lista conecta ao pedal real por USB.
+
 Fala o mesmo protocolo SysEx do waveod Studio (RIG / BLOCK / CATALOG / EDIT). `vectors/` guarda pacotes reais do firmware
 emulado; o workflow confere o protocolo contra eles antes de compilar o APK (Actions > artifact `waveod-app-debug`).
 

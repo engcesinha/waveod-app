@@ -55,6 +55,7 @@ public class MainActivity extends Activity {
     private List<Pedal.Entry> presets = new ArrayList<>();
     private Pedal.Rig rig;
     private int blockSlot = -1;
+    private boolean demo;
 
     /** A plain vertical container (the title bar over the content). */
     private static final class FrameLayout0 extends LinearLayout {
@@ -72,13 +73,7 @@ public class MainActivity extends Activity {
         content.setOrientation(LinearLayout.VERTICAL);
         frame.addView(content, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(frame);
-        message("Conectando ao pedal… ligue-o na USB do celular (cabo OTG).");
-    }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        if (pedal == null) connect();
+        startDemo();
     }
 
     @Override
@@ -138,11 +133,32 @@ public class MainActivity extends Activity {
         TextView t = text("Sem comunicação com o pedal: " + m, 16, 0xFFFF8A80, false);
         t.setPadding(dp(16), dp(16), dp(16), dp(16));
         content.addView(t);
-        Button r = button("Tentar de novo", v -> { pedal = null; connect(); });
-        content.addView(r);
+        content.addView(button("Tentar de novo", v -> { pedal = null; connect(); }));
+        content.addView(button("Voltar ao modo demo", v -> startDemo()));
     }
 
     // ------------------------------------------------------------------ connection
+    /** A pedal in memory: the whole editor works without hardware. */
+    private void startDemo() {
+        try {
+            java.io.InputStream in = getAssets().open("demo.json");
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            in.close();
+            io.execute(() -> {
+                if (transport != null) { transport.close(); transport = null; }
+            });
+            pedal = new DemoPedal(new String(bo.toByteArray(), "UTF-8"));
+            demo = true;
+            info = pedal.info();
+            job(Pedal::presets, l -> { presets = l; showPresets(); });
+        } catch (Exception e) {
+            failed(e);
+        }
+    }
+
     private void connect() {
         message("Conectando ao pedal… ligue-o na USB do celular (cabo OTG).");
         io.execute(() -> {
@@ -156,6 +172,7 @@ public class MainActivity extends Activity {
                 final List<Pedal.Entry> list = p.presets();
                 pedal = p;
                 info = i;
+                demo = false;
                 ui.post(() -> { presets = list; showPresets(); });
             } catch (InterruptedException e) {
                 // leaving
@@ -182,8 +199,11 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------------ 1. the presets
     private void showPresets() {
         level = 0;
-        title.setText("WaveOD  ·  " + info.version);
+        title.setText(demo ? "WaveOD  ·  DEMO (sem pedal)" : "WaveOD  ·  " + info.version);
         content.removeAllViews();
+        content.addView(demo
+            ? button("Conectar ao pedal (USB)", v -> connect())
+            : button("Modo demo (sem pedal)", v -> startDemo()));
         ListView lv = new ListView(this);
         lv.setBackgroundColor(BG);
         lv.setAdapter(new BaseAdapter() {
@@ -239,7 +259,7 @@ public class MainActivity extends Activity {
 
     private void showChain() {
         level = 1;
-        title.setText(String.format("%03d  %s%s", rig.index + 1, rig.name, rig.dirty ? "  ●" : ""));
+        title.setText(String.format("%03d  %s%s%s", rig.index + 1, rig.name, rig.dirty ? "  ●" : "", demo ? "  [DEMO]" : ""));
         content.removeAllViews();
 
         LinearLayout bar = new LinearLayout(this);

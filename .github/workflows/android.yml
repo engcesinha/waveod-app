@@ -14,9 +14,10 @@ jobs:
       - name: Protocol test (plain Java, against captured packets)
         run: |
           mkdir -p /tmp/jc
-          javac -d /tmp/jc app/src/main/java/com/waveod/app/{Lzo,Sysex,Pedal,Rd}.java app/src/test/java/com/waveod/app/{ProtocolTest,EditTest}.java
+          javac -d /tmp/jc app/src/main/java/com/waveod/app/{Lzo,Sysex,Pedal,Rd,Json,DemoPedal}.java app/src/test/java/com/waveod/app/{ProtocolTest,EditTest,DemoTest}.java
           java -cp /tmp/jc com.waveod.app.ProtocolTest vectors
           java -cp /tmp/jc com.waveod.app.EditTest vectors
+          java -cp /tmp/jc com.waveod.app.DemoTest app/src/main/assets/demo.json
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - name: Build debug APK
