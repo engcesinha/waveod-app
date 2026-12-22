@@ -2,6 +2,8 @@ name: Android APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,3 +25,11 @@ jobs:
         with:
           name: waveod-app-debug
           path: app/build/outputs/apk/debug/*.apk
+      - name: Publish the APK as the latest release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk WaveOD-app.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest WaveOD-app.apk --title "WaveOD app (último build)" --notes "APK de debug, instalar direto no Android."
