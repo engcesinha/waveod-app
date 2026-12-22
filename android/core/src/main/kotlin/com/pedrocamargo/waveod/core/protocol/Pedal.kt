@@ -360,7 +360,7 @@ class Pedal(val transport: Transport, val timeoutMs: Long = 4000) {
         "exp2_jack" to 17, "ext1" to 18, "ext2" to 19, "exp1_min" to 20, "exp1_max" to 21,
         "exp2_min" to 22, "exp2_max" to 23, "bank_select" to 24, "standby" to 25, "auto_cab" to 26, "a4" to 32, "tuner_mute" to 33, "tuner_strobe" to 34,
         "brightness" to 35, "cursor" to 36, "cab_original" to 37, "spill" to 38, "scene_manual" to 39,
-        "language" to 40, "cpu_clock" to 41, "scene_view" to 42, "tuner_mono" to 43, "cpu_temp" to 48, "cpu_temp_max" to 49, "cpu_temp_min" to 50,
+        "language" to 40, "cpu_clock" to 41, "scene_view" to 42, "tuner_mono" to 43, "master_out" to 44, "eq_profile" to 45, "eq_outs" to 46, "io_return" to 97, "io_out_l" to 99, "io_out_r" to 100, "io_send" to 101, "cpu_temp" to 48, "cpu_temp_max" to 49, "cpu_temp_min" to 50,
     )
     private val settingNames = settingIds.entries.associate { it.value to it.key }
     private val settingFloats = setOf(48, 49, 50)
