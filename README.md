@@ -1,11 +1,13 @@
 # waveod-app
 
-Controle remoto Android para o firmware waveod (Sonicake Matribox II Pro / QME-200).
-Mostra o display do pedal (480x272) no celular e envia toque, os 16 botões e os giros de MENU/K1/K2/K3,
-então todas as telas e edições do firmware ficam disponíveis. Fala o mesmo protocolo SysEx do waveod Studio.
+Editor Android para o firmware waveod (Sonicake Matribox II Pro / QME-200), por USB.
 
-- Conecte o pedal por USB (cabo OTG) e abra o app.
-- O APK sai em Actions > Android APK > artifact `waveod-app-debug` (assinado em debug, para instalar direto).
-- `vectors/` guarda pacotes reais capturados do firmware emulado; o workflow testa o protocolo contra eles.
+- Lista os 240 presets; toque abre, segurar apaga.
+- Editor da cadeia: liga/desliga cada bloco, troca o modelo, move, remove e adiciona blocos, cenas A-D, volume, BPM, nome.
+- Cada bloco abre seus ajustes (barras e listas, com o valor formatado pelo próprio pedal; segurar o nome volta ao padrão).
+- Gravar no preset escolhido.
 
-Não testado em pedal real. Faça backup dos presets antes de editar.
+Fala o mesmo protocolo SysEx do waveod Studio (RIG / BLOCK / CATALOG / EDIT). `vectors/` guarda pacotes reais do firmware
+emulado; o workflow confere o protocolo contra eles antes de compilar o APK (Actions > artifact `waveod-app-debug`).
+
+Não testado em pedal real. Faça backup dos presets antes de editar. Ainda fora do app: GLOBAL, Setlist, IRs/Clones, bateria.
