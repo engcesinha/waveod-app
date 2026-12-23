@@ -186,13 +186,16 @@ private fun PresetBar(state: PedalState, rig: Rig, onAdd: () -> Unit, onMove: ()
                     Text("‹", style = MaterialTheme.typography.titleLarge, color = Wv.label)
                 }
                 Spacer(Modifier.width(6.dp))
-                Text(PresetCodec.label(rig.index), color = Wv.accent, style = MaterialTheme.typography.titleLarge,
+                Text(PresetCodec.label(rig.index), color = Wv.accent,
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     maxLines = 1,
                     modifier = Modifier.clip(RoundedCornerShape(5.dp)).clickable { onPreset() }
                         .padding(horizontal = 4.dp, vertical = 2.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(rig.name, color = Wv.text, style = MaterialTheme.typography.titleLarge, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                // the Helix title face: a light name beside the bold slot number, always whole (it wraps instead of ending in "...")
+                Text(rig.name, color = Wv.text,
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Light, lineHeight = 22.sp),
+                    maxLines = 2, modifier = Modifier.weight(1f))
                 if (rig.dirty) {
                     Spacer(Modifier.width(6.dp))
                     Box(Modifier.size(7.dp).clip(CircleShape).background(Wv.accent))

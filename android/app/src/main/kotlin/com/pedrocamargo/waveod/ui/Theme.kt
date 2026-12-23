@@ -74,15 +74,9 @@ object Wv {
     val menuNames = listOf("DYN", "FX", "WAH", "DRV", "AMP", "CAB", "IR", "EQ", "MOD", "DLY", "RVB", "CLONE",
         "LOOP", "SND", "RTN", "VOL")
 
-    val display = FontFamily(
-        Font(R.font.barlow_medium, FontWeight.Medium),
-        Font(R.font.barlow_semibold, FontWeight.SemiBold),
-        Font(R.font.barlow_bold, FontWeight.Bold),
-    )
-    val body = FontFamily(
-        Font(R.font.plex_regular, FontWeight.Normal),
-        Font(R.font.plex_medium, FontWeight.Medium),
-    )
+    // the Helix editor's face everywhere: Roboto is Android's own sans-serif, so nothing extra to ship
+    val display: FontFamily = FontFamily.SansSerif
+    val body: FontFamily = FontFamily.SansSerif
     val mono = FontFamily(Font(R.font.plex_mono, FontWeight.Medium))
 }
 
