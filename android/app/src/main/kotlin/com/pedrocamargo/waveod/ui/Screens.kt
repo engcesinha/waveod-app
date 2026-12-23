@@ -429,6 +429,7 @@ private fun ParamPanel(state: PedalState, modifier: Modifier) {
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun ParamRow(index: Int, state: PedalState) {
     // Read directly from state on every recomposition instead of caching in a local val,
