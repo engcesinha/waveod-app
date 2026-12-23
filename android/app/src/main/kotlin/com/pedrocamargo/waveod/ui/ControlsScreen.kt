@@ -543,6 +543,12 @@ private fun KeysSheet(
         mutableStateOf((table["label"] as? JsonArray)?.map { (it as? JsonPrimitive)?.contentOrNull.orEmpty() } ?: List(6) { "" })
     }
     var keymode by remember { mutableStateOf(ints("keymode")) }
+    // the second function (an ALTERNATE key's other one): its card name and colour, in scene mode its own colour
+    var altColour by remember { mutableStateOf(ints("altColour")) }
+    var altSceneColour by remember { mutableStateOf(ints("altSceneColour")) }
+    var altLabels by remember {
+        mutableStateOf((table["altLabel"] as? JsonArray)?.map { (it as? JsonPrimitive)?.contentOrNull.orEmpty() } ?: List(6) { "" })
+    }
     var key by remember { mutableStateOf(0) }
     val setBit = mode shl 4
     val modeValue = if (!global && keymode[key] and setBit == 0) -1
@@ -583,6 +589,22 @@ private fun KeysSheet(
             Spacer(Modifier.height(12.dp))
             Text(t("keys.scene_colour"), color = Wv.label, style = MaterialTheme.typography.labelSmall)
             Swatches(sceneColour[key]) { v -> sceneColour = sceneColour.toMutableList().also { it[key] = v } }
+            if (modeValue == 1) {
+                Spacer(Modifier.height(12.dp))
+                Text(t("keys.alt_name"), color = Wv.label, style = MaterialTheme.typography.labelSmall)
+                OutlinedTextField(
+                    value = altLabels.getOrElse(key) { "" },
+                    onValueChange = { v -> altLabels = altLabels.toMutableList().also { it[key] = v.uppercase().take(8) } },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(t("keys.alt_colour"), color = Wv.label, style = MaterialTheme.typography.labelSmall)
+                if (mode == 4) {
+                    Swatches(altSceneColour.getOrElse(key) { 0 }) { v -> altSceneColour = altSceneColour.toMutableList().also { it[key] = v } }
+                } else {
+                    Swatches(altColour.getOrElse(key) { 0 }) { v -> altColour = altColour.toMutableList().also { it[key] = v } }
+                }
+            }
             Spacer(Modifier.height(14.dp))
             Text(t("keys.mode").format(when (mode) { 1 -> t("tab.presets"); 2 -> t("tab.global"); else -> t("links.scene") }),
                 color = Wv.label, style = MaterialTheme.typography.labelSmall)
@@ -603,6 +625,9 @@ private fun KeysSheet(
                             put("colour", JsonArray(colour.map { JsonPrimitive(it) }))
                             put("sceneColour", JsonArray(sceneColour.map { JsonPrimitive(it) }))
                             put("label", JsonArray(labels.map { JsonPrimitive(it) }))
+                            put("altColour", JsonArray(altColour.map { JsonPrimitive(it and 15) }))
+                            put("altSceneColour", JsonArray(altSceneColour.map { JsonPrimitive(it and 15) }))
+                            put("altLabel", JsonArray(altLabels.map { JsonPrimitive(it) }))
                             put("keymode", JsonArray(keymode.map { JsonPrimitive(it and 0x77) }))
                         })
                     },

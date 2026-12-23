@@ -97,7 +97,7 @@ class Pedal(val transport: Transport, val timeoutMs: Long = 4000) {
                             flags and 1 != 0, flags and 2 != 0, flags and 4 != 0)
                     },
                     joint3 = List(6) { r.u8() },
-                    cells = List(18) { r.i8() },
+                    cells = List(36) { r.i8() }.take(18),   // 3 rows x ROUTE_COLS_MAX (12): the first 18 are the 6-column grid's
                 )
                 2 -> {
                     bpm = r.u16()

@@ -26,6 +26,8 @@ object ControlsCodec {
     const val KEY_COUNT = MOD1 + 4
     const val MIDI_KEY = 0x80
     const val FOOTSWITCH_KEYS = 6
+    const val PEDAL_KNOB_BYTES = 2 * 4 * 3          // the Pedais view's knobs: A-D's pedal, step / hold, knob 1-3
+    const val HY_LABELS = 4                         // A-D's card names in the Hibrido tabs
     const val PRESET = 1; const val STOMP = 2; const val SCENE = 4; const val ALL = 7
     const val PRESS = 0; const val HOLD = 1; const val MOMENT = 2
     const val NONE = 0; const val FN = 1; const val BLOCK = 2; const val PARAM = 3
@@ -55,6 +57,10 @@ object ControlsCodec {
         val altColour: MutableIntList = MutableIntList(IntArray(FOOTSWITCH_KEYS)),
         val altSceneColour: MutableIntList = MutableIntList(IntArray(FOOTSWITCH_KEYS)),
         val altLabel: MutableList<String> = MutableList(FOOTSWITCH_KEYS) { "" },
+        // the MOD's Hibrido / Pedais data, kept as the pedal wrote it (they sit between the scene colours and the second functions)
+        val hybridColour: MutableIntList = MutableIntList(IntArray(FOOTSWITCH_KEYS)),
+        val pedalKnob: MutableIntList = MutableIntList(IntArray(PEDAL_KNOB_BYTES)),
+        val hyLabel: MutableList<String> = MutableList(HY_LABELS) { "" },
     ) {
         fun encode(): ByteArray {
             val out = java.io.ByteArrayOutputStream()
@@ -76,6 +82,13 @@ object ControlsCodec {
             }
             for (m in keymode.data) out.write(m and 0x77)
             for (c in sceneColour.data) out.write(c and 7)
+            for (c in hybridColour.data) out.write(c and 7)
+            for (v in pedalKnob.data) out.write(v and 255)
+            for (k in 0 until HY_LABELS) {
+                val hb = hyLabel[k].toByteArray(Charsets.ISO_8859_1)
+                val n = minOf(hb.size, LABEL_LEN)
+                out.write(n); out.write(hb, 0, n)
+            }
             // the second function's colours and name (waveod's controls chunk; older firmware stops before them)
             for (c in altColour.data) out.write(c and 15)
             for (c in altSceneColour.data) out.write(c and 15)
@@ -98,7 +111,8 @@ object ControlsCodec {
             val sc = MutableIntList(sceneColour.data.copyOf())
             val ac = MutableIntList(altColour.data.copyOf()); val asc = MutableIntList(altSceneColour.data.copyOf())
             return Table(links.map { it.copy() }.toMutableList(), c, label.toMutableList(), k, sc, ac, asc,
-                altLabel.toMutableList())
+                altLabel.toMutableList(), MutableIntList(hybridColour.data.copyOf()),
+                MutableIntList(pedalKnob.data.copyOf()), hyLabel.toMutableList())
         }
     }
 
@@ -172,6 +186,24 @@ object ControlsCodec {
             if (at >= b.size) break
             t.sceneColour[k] = b[at].toInt() and 7
             at++
+        }
+        // the MOD's Hibrido colours, the Pedais view's knobs and the Hibrido tabs' card names
+        for (k in 0 until FOOTSWITCH_KEYS) {
+            if (at >= b.size) break
+            t.hybridColour[k] = b[at].toInt() and 7
+            at++
+        }
+        for (k in 0 until PEDAL_KNOB_BYTES) {
+            if (at >= b.size) break
+            t.pedalKnob[k] = b[at].toInt() and 0xFF
+            at++
+        }
+        for (k in 0 until HY_LABELS) {
+            if (at >= b.size) break
+            val n = b[at].toInt() and 0xFF
+            if (at + 1 + n > b.size) break
+            t.hyLabel[k] = String(b, at + 1, minOf(n, LABEL_LEN), Charsets.ISO_8859_1).substringBefore('\u0000')
+            at += 1 + n
         }
         // the second function's colours and name (a table from before them: zero / empty, kept as it was)
         for (k in 0 until FOOTSWITCH_KEYS) {
@@ -262,7 +294,10 @@ object ControlsCodec {
         val altScene = t.altSceneColour.toList().map { JsonPrimitive(it) }
         return JsonObject(o + ("sceneColour" to JsonArray(scene)) + ("altColour" to JsonArray(alt)) +
             ("altSceneColour" to JsonArray(altScene)) +
-            ("altLabel" to JsonArray(t.altLabel.map { JsonPrimitive(it) })))
+            ("altLabel" to JsonArray(t.altLabel.map { JsonPrimitive(it) })) +
+            ("hybridColour" to JsonArray(t.hybridColour.toList().map { JsonPrimitive(it) })) +
+            ("pedalKnob" to JsonArray(t.pedalKnob.toList().map { JsonPrimitive(it) })) +
+            ("hyLabel" to JsonArray(t.hyLabel.map { JsonPrimitive(it) })))
     }
 
     fun tableFrom(o: JsonObject, isGlobal: Boolean = false): Table {
@@ -297,6 +332,12 @@ object ControlsCodec {
         for (i in 0 until minOf(altScenes.size, FOOTSWITCH_KEYS)) t.altSceneColour[i] = altScenes[i].jsonPrimitive.int and 15
         val altLabels = o["altLabel"]?.jsonArray ?: JsonArray(emptyList())
         for (i in 0 until minOf(altLabels.size, FOOTSWITCH_KEYS)) t.altLabel[i] = altLabels[i].jsonPrimitive.content.uppercase().take(LABEL_LEN)
+        val hyColours = o["hybridColour"]?.jsonArray ?: JsonArray(emptyList())
+        for (i in 0 until minOf(hyColours.size, FOOTSWITCH_KEYS)) t.hybridColour[i] = hyColours[i].jsonPrimitive.int and 7
+        val knobs = o["pedalKnob"]?.jsonArray ?: JsonArray(emptyList())
+        for (i in 0 until minOf(knobs.size, PEDAL_KNOB_BYTES)) t.pedalKnob[i] = knobs[i].jsonPrimitive.int and 0xFF
+        val hyLabels = o["hyLabel"]?.jsonArray ?: JsonArray(emptyList())
+        for (i in 0 until minOf(hyLabels.size, HY_LABELS)) t.hyLabel[i] = hyLabels[i].jsonPrimitive.content.uppercase().take(LABEL_LEN)
         return t
     }
 }

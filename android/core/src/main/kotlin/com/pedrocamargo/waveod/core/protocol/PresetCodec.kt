@@ -365,9 +365,9 @@ class PresetCodec(
         val chain = chain()
         val rb = chunk(ROUTE)
         val order = chain.map { it.slot }
-        val route = if (rb != null && rb.size >= 4 + SLOTS && (rb[1].toInt() and 0xFF) < routeModes.size) {
+        val route = if (rb != null && rb.size >= 4 + SLOTS && (rb[1].toInt() and 7) < routeModes.size) {
             val cells = (4 until 4 + SLOTS).map { rb[it].toInt().let { v -> if (v > 127) v - 256 else v } }
-            routeFit(rb[1].toInt() and 0xFF, rb[2].toInt() and 0xFF, rb[3].toInt() and 0xFF, cells, order)
+            routeFit(rb[1].toInt() and 7, rb[2].toInt() and 0xFF, rb[3].toInt() and 0xFF, cells, order)
         } else routeFit(0, 1, 4, List(SLOTS) { -1 }, order)
         val sc = scenes()
         return buildJsonObject {

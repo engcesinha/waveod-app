@@ -54,6 +54,18 @@ class ControlsCodecTest {
         assertEquals("BOOST", fromJson.copy().altLabel[0])
     }
 
+    @Test fun modHybridAndPedalDataSurviveBetweenTheSceneColoursAndTheSecondFunction() {
+        val t = ControlsCodec.Table()
+        t.hybridColour[2] = 5; t.pedalKnob[7] = 9; t.hyLabel[1] = "LEAD"; t.altLabel[0] = "BOOST"; t.altColour[0] = 3
+        val bytes = t.encode()
+        val back = ControlsCodec.decode(bytes)!!
+        assertEquals(5, back.hybridColour[2]); assertEquals(9, back.pedalKnob[7]); assertEquals("LEAD", back.hyLabel[1])
+        assertEquals("BOOST", back.altLabel[0]); assertEquals(3, back.altColour[0])
+        val fromJson = ControlsCodec.tableFrom(ControlsCodec.tableViewExt(t)!!)
+        assertEquals(bytes.toList(), fromJson.encode().toList())
+        assertEquals(bytes.toList(), t.copy().encode().toList())
+    }
+
     @Test fun presetModsMatchThePythonGolden() {
         val g = Golden.case("preset_mods0")
         val (_, data) = Pedal(FakeTransport(g.packets)).get(0)
