@@ -18,6 +18,7 @@ import com.pedrocamargo.waveod.R
 /** The pedal's identity (DESIGN.md): near-black, amber, one colour per effect menu. */
 object Wv {
     val bg = Color(0xFF0A0A09)
+    val tabBar = Color(0xFF090908)          // the title bar and the footer: one step under the page, as in the Studio
     val surface = Color(0xFF121210)
     val raised = Color(0xFF1A1917)
     val line = Color(0xFF1F1E1C)

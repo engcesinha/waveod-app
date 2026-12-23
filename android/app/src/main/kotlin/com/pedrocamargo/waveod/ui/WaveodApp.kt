@@ -239,9 +239,10 @@ private fun LanguageDialog(onClose: () -> Unit) {
 
 @Composable
 private fun StatusBar(state: PedalState) {
+    Column(Modifier.fillMaxWidth().background(Wv.tabBar).navigationBarsPadding()) {
+    androidx.compose.material3.HorizontalDivider(color = Wv.borderOff)
     Row(
-        Modifier.fillMaxWidth().background(Wv.surface).navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 7.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(7.dp).clip(CircleShape).background(if (state.connected) Wv.ok else Wv.accent))
@@ -251,7 +252,7 @@ private fun StatusBar(state: PedalState) {
             if (state.connected) "${s?.name}  ·  waveod ${s?.version}  ·  protocolo ${s?.protocol}"
             else phaseText(s),
             color = Wv.label,
-            style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+            style = androidx.compose.material3.MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, letterSpacing = 0.4.sp),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -260,6 +261,7 @@ private fun StatusBar(state: PedalState) {
             Text(it, color = Wv.error, style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+    }
     }
 }
 

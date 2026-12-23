@@ -438,7 +438,7 @@ private fun ParamRow(index: Int, state: PedalState) {
     val liveValue = state.params[index].value
     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(p.name, color = Wv.label, style = MaterialTheme.typography.bodyMedium,
+            Text(p.name, color = Wv.text, style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             if (state.canScenes) {
                 val slot = state.selectedSlot
@@ -452,8 +452,9 @@ private fun ParamRow(index: Int, state: PedalState) {
                         style = MaterialTheme.typography.labelSmall)
                 }
             }
-            Text(p.text.ifBlank { formatValue(liveValue, p) }, color = Wv.text,
-                style = MaterialTheme.typography.bodyMedium, fontFamily = Wv.mono)
+            // the Helix editor's row: the name at the left, the value in amber at the right, the bar below
+            Text(p.text.ifBlank { formatValue(liveValue, p) }, color = Wv.accent,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
         }
         if (p.options.isNotEmpty()) {
             var open by remember(p.k) { mutableStateOf(false) }
@@ -498,6 +499,14 @@ private fun ParamRow(index: Int, state: PedalState) {
                 activeTrackColor = Wv.accent,
                 inactiveTrackColor = Wv.track,
             ),
+            thumb = { Box(Modifier.size(width = 6.dp, height = 18.dp).clip(RoundedCornerShape(1.dp)).background(Wv.accent)) },
+            track = { st ->
+                val span = (st.valueRange.endInclusive - st.valueRange.start).coerceAtLeast(1e-6f)
+                val frac = ((st.value - st.valueRange.start) / span).coerceIn(0f, 1f)
+                Box(Modifier.fillMaxWidth().height(4.dp).background(Wv.track)) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(Wv.accent))
+                }
+            },
         )
     }
 }

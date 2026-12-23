@@ -41,35 +41,35 @@ import com.pedrocamargo.waveod.i18n.tr
  */
 @Composable
 fun WvTabs(state: PedalState) {
-    Box(Modifier.fillMaxWidth().height(42.dp).background(Wv.bg)) {
+    // the Helix editor's title bar: flat, small capitals, the screen in view underlined in amber, a hairline below
+    Box(Modifier.fillMaxWidth().height(42.dp).background(Wv.tabBar)) {
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp),
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp),
         ) {
             WvScreen.entries.forEach { screen ->
                 if (screen == WvScreen.Controls) return@forEach   // the preset's controls open from the preset
                 val on = state.screen == screen
                 Column(
-                    Modifier.clickable { state.screen = screen }.padding(horizontal = 11.dp),
+                    Modifier.fillMaxHeight().background(if (on) Wv.bg else Color.Transparent)
+                        .clickable { state.screen = screen }.padding(horizontal = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Bottom,
                 ) {
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        t(screen.tabKey), color = if (on) Wv.text else Wv.label,
-                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp, letterSpacing = 0.7.sp),
-                        maxLines = 1,
-                    )
-                    Spacer(Modifier.height(9.dp))
-                    Box(
-                        Modifier.height(2.dp).width(if (on) 18.dp else 0.dp)
-                            .clip(RoundedCornerShape(2.dp)).background(Wv.accent),
-                    )
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        Text(
+                            t(screen.tabKey).uppercase(), color = if (on) Wv.accent else Wv.label,
+                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.5.sp, letterSpacing = 1.2.sp),
+                            maxLines = 1,
+                        )
+                    }
+                    Box(Modifier.height(2.dp).fillMaxWidth().background(if (on) Wv.accent else Color.Transparent))
                 }
             }
         }
         // the tabs scroll: the fade says there are more to the right
         Box(
             Modifier.align(Alignment.CenterEnd).width(26.dp).fillMaxHeight()
-                .background(Brush.horizontalGradient(listOf(Color.Transparent, Wv.bg))),
+                .background(Brush.horizontalGradient(listOf(Color.Transparent, Wv.tabBar))),
         )
     }
     HorizontalDivider(color = Wv.line)
