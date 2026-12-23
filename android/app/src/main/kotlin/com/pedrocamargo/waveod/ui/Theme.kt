@@ -29,6 +29,7 @@ object Wv {
     val label = Color(0xFF8A8780)
     val text = Color(0xFFEDEBE6)
     val accent = Color(0xFFF2AF48)
+    val cursor = Color(0xFF3FD7E8)          // the firmware's cursor ring: what is selected is always cyan
     val accentInk = Color(0xFF1B1305)
     val ok = Color(0xFF75DF8F)
     val error = Color(0xFFFB5855)
@@ -118,8 +119,8 @@ fun WaveodTheme(content: @Composable () -> Unit) {
         shapes = Shapes(
             extraSmall = RoundedCornerShape(4.dp),
             small = RoundedCornerShape(6.dp),
-            medium = RoundedCornerShape(10.dp),
-            large = RoundedCornerShape(14.dp),
+            medium = RoundedCornerShape(6.dp),            // the firmware's flat tiles
+            large = RoundedCornerShape(8.dp),
         ),
         content = content,
     )

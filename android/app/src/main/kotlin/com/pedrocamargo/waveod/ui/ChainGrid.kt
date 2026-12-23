@@ -597,7 +597,7 @@ private fun EmptyCell(selected: Boolean, zoom: Float, x: Float, y: Float, onClic
 @Composable
 private fun ChainCell(block: RigBlock?, selected: Boolean, zoom: Float) {
     val side = (ChainStage.BLOCK * zoom).dp
-    val shape = RoundedCornerShape((20 * zoom).dp)
+    val shape = RoundedCornerShape((9 * zoom).dp)
     val menu = block?.menu ?: -1
     val color = if (menu in Wv.menu.indices) Wv.menu[menu] else Wv.dim
     val dark = if (menu in Wv.menuDark.indices) Wv.menuDark[menu] else Wv.surface
@@ -613,8 +613,8 @@ private fun ChainCell(block: RigBlock?, selected: Boolean, zoom: Float) {
                     Modifier.requiredSize(side + (10 * zoom).dp)
                         .border(
                             width = (2 * zoom).dp,
-                            color = if (on) color else Wv.dim,
-                            shape = RoundedCornerShape((25 * zoom).dp),
+                            color = Wv.cursor,
+                            shape = RoundedCornerShape((13 * zoom).dp),
                         ),
                 )
             }
